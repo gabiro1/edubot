@@ -80,7 +80,7 @@ export function Sidebar({ onClose, collapsed = false, onToggleCollapse }) {
         ) : (
           <NavLink to="/sign-in" onClick={() => { setAccountMenuOpen(false); onClose?.(); }} className="flex min-h-10 items-center gap-3 rounded-lg px-3 text-[13px] font-medium text-[var(--sidebar-muted-strong)] transition-colors hover:bg-[var(--sidebar-hover)] hover:text-[var(--sidebar-text)]" role="menuitem">
             <LogIn size={16} aria-hidden="true" />
-            <span>{isGuest ? 'View account options' : 'Sign in or create account'}</span>
+            <span>Sign in or register</span>
           </NavLink>
         )}
       </div>}
