@@ -85,9 +85,9 @@ export function Sidebar({ onClose, collapsed = false, onToggleCollapse }) {
         )}
       </div>}
 
-      <button type="button" onClick={handleNewChat} className={`mt-6 flex min-h-10 items-center rounded-lg bg-[var(--sidebar-surface)] text-[13px] font-semibold text-[var(--sidebar-text)] transition-colors hover:bg-[var(--sidebar-active)] ${collapsed ? 'justify-center px-0' : 'gap-3 px-3'}`} aria-label="Start a new session" title={collapsed ? 'Start a new session' : undefined}>
+      <button type="button" onClick={handleNewChat} className={`mt-6 flex min-h-10 items-center rounded-lg bg-[var(--sidebar-surface)] text-[13px] font-semibold text-[var(--sidebar-text)] transition-colors hover:bg-[var(--sidebar-active)] ${collapsed ? 'justify-center px-0' : 'gap-3 px-3'}`} aria-label="New Chat" title={collapsed ? 'New Chat' : undefined}>
         <Plus size={16} strokeWidth={2.2} aria-hidden="true" />
-        {!collapsed && <span>Start a new session</span>}
+        {!collapsed && <span>New Chat</span>}
       </button>
 
       <nav className="mt-7" aria-label="Main navigation">
