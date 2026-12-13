@@ -9,6 +9,7 @@ import {
   House,
   ListChecks,
   LogIn,
+  LogOut,
   Plus,
   Settings,
   X
@@ -31,7 +32,7 @@ export function Sidebar({ onClose, collapsed = false, onToggleCollapse }) {
   const location = useLocation();
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const { activeSessionId, recentConversations, setActiveSessionId, startNewConversation } = useApp();
-  const { isGuest, user } = useAuth();
+  const { isGuest, isAuthenticated, user, leaveGuestMode } = useAuth();
 
   function handleNewChat() {
     startNewConversation();
@@ -41,6 +42,13 @@ export function Sidebar({ onClose, collapsed = false, onToggleCollapse }) {
 
   function openConversation(sessionId) {
     setActiveSessionId(sessionId);
+    navigate('/');
+    onClose?.();
+  }
+
+  function handleLogout() {
+    leaveGuestMode();
+    setAccountMenuOpen(false);
     navigate('/');
     onClose?.();
   }
@@ -64,10 +72,17 @@ export function Sidebar({ onClose, collapsed = false, onToggleCollapse }) {
           <p className="text-[13px] font-semibold text-[var(--sidebar-text)]">Your account</p>
           <p className="mt-0.5 text-[11px] leading-5 text-[var(--sidebar-muted)]">{isGuest ? 'You are learning as a guest.' : user?.email || 'Sign in to save your work.'}</p>
         </div>
-        <NavLink to="/sign-in" onClick={() => { setAccountMenuOpen(false); onClose?.(); }} className="flex min-h-10 items-center gap-3 rounded-lg px-3 text-[13px] font-medium text-[var(--sidebar-muted-strong)] transition-colors hover:bg-[var(--sidebar-hover)] hover:text-[var(--sidebar-text)]" role="menuitem">
-          <LogIn size={16} aria-hidden="true" />
-          <span>{isGuest || user ? 'View account options' : 'Sign in or create account'}</span>
-        </NavLink>
+        {isAuthenticated ? (
+          <button type="button" onClick={handleLogout} className="flex min-h-10 w-full items-center gap-3 rounded-lg px-3 text-left text-[13px] font-medium text-[var(--sidebar-muted-strong)] transition-colors hover:bg-[var(--sidebar-hover)] hover:text-[var(--sidebar-text)]" role="menuitem">
+            <LogOut size={16} aria-hidden="true" />
+            <span>Log out</span>
+          </button>
+        ) : (
+          <NavLink to="/sign-in" onClick={() => { setAccountMenuOpen(false); onClose?.(); }} className="flex min-h-10 items-center gap-3 rounded-lg px-3 text-[13px] font-medium text-[var(--sidebar-muted-strong)] transition-colors hover:bg-[var(--sidebar-hover)] hover:text-[var(--sidebar-text)]" role="menuitem">
+            <LogIn size={16} aria-hidden="true" />
+            <span>{isGuest ? 'View account options' : 'Sign in or create account'}</span>
+          </NavLink>
+        )}
       </div>}
 
       <button type="button" onClick={handleNewChat} className={`mt-6 flex min-h-10 items-center rounded-lg bg-[var(--sidebar-surface)] text-[13px] font-semibold text-[var(--sidebar-text)] transition-colors hover:bg-[var(--sidebar-active)] ${collapsed ? 'justify-center px-0' : 'gap-3 px-3'}`} aria-label="Start a new session" title={collapsed ? 'Start a new session' : undefined}>
