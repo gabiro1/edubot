@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo, useState } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 
 import { authApi, tutorApi } from '../lib/api.js';
 import { saveActiveSessionId } from '../lib/storage.js';
@@ -7,7 +7,7 @@ import { useApp } from './AppContext.jsx';
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
-  const { setActiveSessionId } = useApp();
+  const { setActiveSessionId, loadRecentConversations } = useApp();
   const [accessMode, setAccessMode] = useState(() => {
     try {
       return window.localStorage.getItem('edubot:access-mode') || 'visitor';
@@ -23,6 +23,28 @@ export function AuthProvider({ children }) {
     }
   });
   const [isStartingGuest, setIsStartingGuest] = useState(false);
+
+  useEffect(() => {
+    if (accessMode !== 'authenticated' || !user) {
+      return undefined;
+    }
+
+    let cancelled = false;
+
+    tutorApi.getRecentConversations()
+      .then((response) => {
+        if (!cancelled) {
+          loadRecentConversations(response.conversations);
+        }
+      })
+      .catch(() => {
+        // Keep the local cache visible when the backend is temporarily unavailable.
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [accessMode, user, loadRecentConversations]);
 
   async function continueAsGuest() {
     if (accessMode === 'guest') {

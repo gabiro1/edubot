@@ -15,6 +15,18 @@ const messageSchema = new mongoose.Schema({
   timestamp: {
     type: Date,
     default: Date.now
+  },
+  attachment: {
+    documentId: {
+      type: String,
+      trim: true,
+      maxlength: 100
+    },
+    filename: {
+      type: String,
+      trim: true,
+      maxlength: 255
+    }
   }
 }, { _id: false });
 
@@ -26,6 +38,17 @@ const conversationSchema = new mongoose.Schema({
     index: true,
     trim: true,
     maxlength: 100
+  },
+  userId: {
+    type: String,
+    index: true,
+    trim: true,
+    maxlength: 100
+  },
+  title: {
+    type: String,
+    trim: true,
+    maxlength: 200
   },
   messages: {
     type: [messageSchema],
@@ -40,5 +63,7 @@ const conversationSchema = new mongoose.Schema({
   timestamps: true,
   versionKey: false
 });
+
+conversationSchema.index({ userId: 1, updatedAt: -1 });
 
 export default mongoose.models.Conversation || mongoose.model('Conversation', conversationSchema);

@@ -238,6 +238,7 @@ export async function askDocumentQuestion({ documentId, question }) {
 
   return {
     documentId,
+    filename: document.filename,
     answer
   };
 }

@@ -49,19 +49,20 @@ function formatFileSize(size) {
   return `${(size / 1024 / 1024).toFixed(1)} MB`;
 }
 
-function createMessage(role, content) {
+function createMessage(role, content, attachment) {
   return {
     id: `${role}-${Date.now()}-${Math.random().toString(16).slice(2)}`,
     role,
     content,
-    timestamp: new Date().toISOString()
+    timestamp: new Date().toISOString(),
+    ...(attachment ? { attachment } : {})
   };
 }
 
 export function TutorPage() {
   const transcriptRef = useRef(null);
   const uploadInputRef = useRef(null);
-  const { isGuest, continueAsGuest } = useAuth();
+  const { isAuthenticated, continueAsGuest } = useAuth();
   const {
     activeSessionId,
     getMessages,
@@ -82,7 +83,36 @@ export function TutorPage() {
 
   useEffect(() => {
     setMessages(getMessages(activeSessionId));
-  }, [activeSessionId]);
+
+    if (!isAuthenticated || !activeSessionId) {
+      return undefined;
+    }
+
+    let cancelled = false;
+
+    tutorApi.getConversation(activeSessionId)
+      .then((response) => {
+        if (cancelled) {
+          return;
+        }
+
+        const remoteMessages = (response.messages || []).map((message, index) => ({
+          ...message,
+          id: message.id || `${activeSessionId}-${index}`
+        }));
+        setMessages(remoteMessages);
+        saveMessages(activeSessionId, remoteMessages);
+      })
+      .catch((requestError) => {
+        if (!cancelled && requestError.status !== 404) {
+          setError(requestError.message);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeSessionId, isAuthenticated]);
 
   useEffect(() => {
     transcriptRef.current?.lastElementChild?.scrollIntoView({ behavior: 'smooth', block: 'end' });
@@ -96,7 +126,8 @@ export function TutorPage() {
       return;
     }
 
-    const userMessage = createMessage('user', message);
+    const attachedDocument = document;
+    const userMessage = createMessage('user', message, attachedDocument ? { filename: attachedDocument.filename } : undefined);
     const optimisticMessages = [...messages, userMessage];
     setMessages(optimisticMessages);
     setDraft('');
@@ -104,26 +135,25 @@ export function TutorPage() {
     setIsSending(true);
 
     try {
-      if (document) {
-        const response = await documentsApi.ask({ documentId: document.documentId, question: message });
-        setMessages([...optimisticMessages, createMessage('assistant', response.answer)]);
-      } else {
-        let sessionForRequest = activeSessionId;
-        if (!isGuest) {
-          sessionForRequest = await continueAsGuest();
-        }
+      let sessionForRequest = activeSessionId;
+      if (!isAuthenticated && !sessionForRequest) {
+        sessionForRequest = await continueAsGuest();
+      }
 
-        const response = await tutorApi.sendMessage({
-          message,
-          ...(sessionForRequest ? { sessionId: sessionForRequest } : {})
-        });
-        const nextSessionId = response.sessionId;
-        const finalMessages = [...optimisticMessages, createMessage('assistant', response.reply)];
+      const response = await tutorApi.sendMessage({
+        message,
+        ...(sessionForRequest ? { sessionId: sessionForRequest } : {}),
+        ...(attachedDocument ? { documentId: attachedDocument.documentId } : {})
+      });
+      const nextSessionId = response.sessionId;
+      const finalMessages = [...optimisticMessages, createMessage('assistant', response.reply)];
 
-        setActiveSessionId(nextSessionId);
-        setMessages(finalMessages);
-        saveMessages(nextSessionId, finalMessages);
-        rememberConversation(nextSessionId, message);
+      setActiveSessionId(nextSessionId);
+      setMessages(finalMessages);
+      saveMessages(nextSessionId, finalMessages);
+      rememberConversation(nextSessionId, message);
+      if (attachedDocument) {
+        clearAttachment();
       }
     } catch (requestError) {
       setError(requestError.message);

@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 import {
   getActiveSessionId,
@@ -40,6 +40,10 @@ export function AppProvider({ children }) {
     saveConversationMessages(sessionId, messages);
   }
 
+  const loadRecentConversations = useCallback((conversations) => {
+    setRecentConversations(Array.isArray(conversations) ? conversations : []);
+  }, []);
+
   function rememberConversation(sessionId, firstMessage) {
     if (!sessionId) {
       return;
@@ -66,9 +70,10 @@ export function AppProvider({ children }) {
     recentConversations,
     getMessages,
     saveMessages,
+    loadRecentConversations,
     rememberConversation,
     startNewConversation
-  }), [theme, activeSessionId, recentConversations]);
+  }), [theme, activeSessionId, recentConversations, loadRecentConversations]);
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 }

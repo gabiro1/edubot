@@ -4,6 +4,7 @@ import { ArrowUp, Mic, MicOff, Plus, X } from 'lucide-react';
 export function Composer({ value, onChange, onSubmit, loading = false, disabled = false, placeholder, onAttach, attachLabel = 'Add photo & file', attachment, onRemoveAttachment, attachmentMenu, isDragging = false, onDragEnter, onDragOver, onDragLeave, onDrop }) {
   const recognitionRef = useRef(null);
   const valueRef = useRef(value);
+  const voiceBaseValueRef = useRef('');
   const [isListening, setIsListening] = useState(false);
   const [voiceError, setVoiceError] = useState('');
 
@@ -23,32 +24,51 @@ export function Composer({ value, onChange, onSubmit, loading = false, disabled 
 
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
-      setVoiceError('Voice input is not supported in this browser.');
+      setVoiceError('Voice input is not supported here. Try Chrome or Edge.');
       return;
     }
 
     const recognition = new SpeechRecognition();
     recognition.lang = navigator.language || 'en-US';
-    recognition.interimResults = false;
-    recognition.continuous = false;
+    recognition.interimResults = true;
+    recognition.continuous = true;
     recognitionRef.current = recognition;
+    voiceBaseValueRef.current = valueRef.current.trimEnd();
     setVoiceError('');
 
     recognition.onstart = () => setIsListening(true);
     recognition.onresult = (event) => {
-      const transcript = Array.from(event.results)
-        .map((result) => result[0]?.transcript || '')
-        .join(' ')
-        .trim();
+      let finalTranscript = '';
+      let interimTranscript = '';
+
+      for (let index = 0; index < event.results.length; index += 1) {
+        const result = event.results[index];
+        const transcript = result[0]?.transcript || '';
+
+        if (result.isFinal) {
+          finalTranscript += `${transcript} `;
+        } else {
+          interimTranscript += `${transcript} `;
+        }
+      }
+
+      const transcript = `${finalTranscript}${interimTranscript}`.trim();
 
       if (transcript) {
-        const currentValue = valueRef.current.trimEnd();
-        onChange(currentValue ? `${currentValue} ${transcript}` : transcript);
+        const baseValue = voiceBaseValueRef.current;
+        onChange(baseValue ? `${baseValue} ${transcript}` : transcript);
       }
     };
     recognition.onerror = (event) => {
       if (event.error !== 'aborted') {
-        setVoiceError(event.error === 'not-allowed' ? 'Allow microphone access to use voice input.' : 'Voice input is unavailable right now.');
+        const errorMessages = {
+          'audio-capture': 'No microphone was found. Connect a microphone and try again.',
+          'network': 'Voice recognition could not connect. Check your internet connection.',
+          'no-speech': 'No speech was detected. Try speaking closer to the microphone.',
+          'not-allowed': 'Allow microphone access for EduBot to use voice input.',
+          'service-not-allowed': 'Voice recognition is blocked by this browser. Try Chrome or Edge.'
+        };
+        setVoiceError(errorMessages[event.error] || 'Voice input is unavailable right now.');
       }
       setIsListening(false);
       recognitionRef.current = null;
@@ -58,7 +78,13 @@ export function Composer({ value, onChange, onSubmit, loading = false, disabled 
       recognitionRef.current = null;
     };
 
-    recognition.start();
+    try {
+      recognition.start();
+    } catch {
+      setIsListening(false);
+      recognitionRef.current = null;
+      setVoiceError('Voice input could not start. Check microphone permission and try again.');
+    }
   }
 
   function handleKeyDown(event) {

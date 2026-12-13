@@ -20,6 +20,16 @@ export const api = axios.create({
   }
 });
 
+api.interceptors.request.use((config) => {
+  const token = window.localStorage.getItem('edubot:auth-token');
+
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+
+  return config;
+});
+
 api.interceptors.response.use(
   (response) => response.data,
   (error) => {
@@ -39,7 +49,9 @@ api.interceptors.response.use(
 
 export const tutorApi = {
   sendMessage: (payload) => api.post('/chat', payload),
-  createConversation: () => api.post('/chat/new')
+  createConversation: () => api.post('/chat/new'),
+  getRecentConversations: () => api.get('/chat/recent'),
+  getConversation: (sessionId) => api.get(`/chat/${encodeURIComponent(sessionId)}`)
 };
 
 export const authApi = {
