@@ -120,7 +120,7 @@ export function TutorPage() {
 
   async function sendMessage(event) {
     event?.preventDefault();
-    const message = draft.trim();
+    const message = draft.trim() || (document ? 'Please help me learn this uploaded file.' : '');
 
     if (!message || isSending) {
       return;

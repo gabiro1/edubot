@@ -139,7 +139,7 @@ export function Composer({ value, onChange, onSubmit, loading = false, disabled 
           </button>
           <button
             type="submit"
-            disabled={loading || disabled || !value.trim()}
+            disabled={loading || disabled || (!value.trim() && !attachment)}
             className="grid size-9 place-items-center rounded-lg bg-[var(--primary-600)] text-white transition-colors hover:bg-[var(--primary-700)] disabled:cursor-not-allowed disabled:opacity-40"
             aria-label="Send message"
           >
