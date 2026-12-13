@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 
 import { useApp } from '../context/AppContext.jsx';
-import { useAuth } from '../context/AuthContext.jsx';
 import { ThemeToggle } from './ThemeToggle.jsx';
 import { Sidebar } from './Sidebar.jsx';
 
@@ -18,7 +17,6 @@ export function AppShell() {
   });
   const mainRef = useRef(null);
   const location = useLocation();
-  const { isGuest } = useAuth();
   const isTutorRoute = location.pathname === '/';
 
   const sidebarWidthClass = sidebarCollapsed ? 'w-[76px]' : 'w-[248px]';
@@ -70,7 +68,6 @@ export function AppShell() {
         <header className="sticky top-0 z-30 hidden h-16 items-center justify-between border-b border-[var(--border)] bg-[var(--bg)]/95 px-8 backdrop-blur-sm lg:flex">
           <div>{isTutorRoute ? <><p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--primary-600)]">AI tutor</p><p className="mt-0.5 text-xl font-bold tracking-[-0.035em] text-[var(--text)]">Let&apos;s work through it</p></> : <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-tertiary)]">Your study space</p>}</div>
           <div className="flex items-center gap-3">
-            {isGuest && <span className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-xs font-semibold text-[var(--text-secondary)]">Guest session</span>}
             <ThemeToggle />
           </div>
         </header>
