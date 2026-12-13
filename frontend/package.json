@@ -1,0 +1,30 @@
+{
+  "name": "edubot-ai-frontend",
+  "private": true,
+  "version": "1.0.0",
+  "description": "EduBot AI educational assistant frontend",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "^4.1.12",
+    "axios": "^1.12.2",
+    "lucide-react": "^0.468.0",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1",
+    "react-markdown": "^10.1.0",
+    "react-router-dom": "^7.9.4",
+    "remark-gfm": "^4.0.1",
+    "tailwindcss": "^4.1.12",
+    "vite": "^7.1.10"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^5.0.4",
+    "jsdom": "^26.1.0",
+    "vitest": "^3.2.4"
+  }
+}

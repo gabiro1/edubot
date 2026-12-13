@@ -1,0 +1,31 @@
+{
+  "name": "edubot-ai-backend",
+  "version": "1.0.0",
+  "description": "Educational AI assistant backend for secondary school students",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test",
+    "test:watch": "node --test --watch"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "@google/genai": "^1.0.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "mongoose": "^9.13.4",
+    "multer": "^2.0.0",
+    "nodemailer": "^10.6.6",
+    "pdf-parse": "^1.1.1"
+  },
+  "devDependencies": {
+    "supertest": "^7.0.0"
+  }
+}
