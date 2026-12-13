@@ -195,7 +195,7 @@ export function TutorPage() {
     setDocument(null);
     setError('');
     setUploadProgress(0);
-    setIsAttachmentMenuOpen(false);
+    setAttachmentMenuOpen(false);
     setIsUploading(true);
 
     try {
