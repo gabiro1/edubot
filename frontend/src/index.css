@@ -288,6 +288,23 @@ select:focus-visible {
   text-underline-offset: 3px;
 }
 
+.message-action-button {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border-radius: 7px;
+  color: var(--text-tertiary);
+  transition: color 150ms ease, background-color 150ms ease;
+}
+
+.message-action-button:hover,
+.message-action-button:focus-visible,
+.message-action-active {
+  color: var(--primary-600);
+  background: var(--primary-100);
+}
+
 .field {
   min-height: 44px;
   width: 100%;
